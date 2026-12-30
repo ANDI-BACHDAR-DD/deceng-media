@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant hoverable (@media (hover: hover) and (pointer: fine));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #06070b;
+  --glass: rgb(13 16 24 / 0.75);
+  --raised: #0f131d;
+  --raised-2: #191e2b;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.17);
+  --edge: rgb(255 255 255 / 0.09);
+  --ink: #f3f4f8;
+  --muted: #a5abbd;
+  --faint: #81889d;
+  --track: rgb(255 255 255 / 0.045);
+  --violet-ink: #b79cff;
+  --cyan-ink: #3fd4ee;
+  --emerald-ink: #34d399;
+  --rose-ink: #fb7185;
+  --glass-shadow: 0 20px 50px rgb(0 0 0 / 0.65);
+  --float-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 24px 64px -12px rgb(0 0 0 / 0.85);
+  --screen-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.8);
+  --glass-thick: rgb(14 17 26 / 0.93);
+  --bloom: 0.5;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #eef0f6;
+  --glass: rgb(255 255 255 / 0.72);
+  --raised: #ffffff;
+  --raised-2: #e6e9f2;
+  --line: rgb(16 20 40 / 0.1);
+  --line-strong: rgb(16 20 40 / 0.2);
+  --edge: rgb(255 255 255 / 0.95);
+  --ink: #10131d;
+  --muted: #4d5368;
+  --faint: #636a80;
+  --track: rgb(16 20 40 / 0.055);
+  --violet-ink: #6d28d9;
+  --cyan-ink: #0e7490;
+  --emerald-ink: #047857;
+  --rose-ink: #be123c;
+  --glass-shadow: 0 1px 2px rgb(30 34 70 / 0.08), 0 20px 44px -18px rgb(30 34 70 / 0.28);
+  --float-shadow: 0 0 0 1px rgb(16 20 40 / 0.08), 0 24px 56px -16px rgb(30 34 70 / 0.35);
+  --screen-shadow: 0 24px 48px -22px rgb(30 34 70 / 0.5);
+  --glass-thick: rgb(255 255 255 / 0.94);
+  --bloom: 0.42;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-glass: var(--glass);
+  --color-raised: var(--raised);
+  --color-raised-2: var(--raised-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-track: var(--track);
+  --color-violet: #8b5cf6;
+  /* Violet that white text can be read on. */
+  --color-violet-deep: #7c3aed;
+  --color-violet-ink: var(--violet-ink);
+  --color-cyan: #06b6d4;
+  --color-cyan-ink: var(--cyan-ink);
+  --color-emerald: #10b981;
+  --color-emerald-ink: var(--emerald-ink);
+  --color-rose: #f43f5e;
+  --color-rose-ink: var(--rose-ink);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --shadow-glass: var(--glass-shadow);
+  --shadow-float: var(--float-shadow);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--canvas);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cyan-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(139 92 246 / 0.42);
+  }
+}
+
+/* Frosted glass with light on its upper edge. What stands behind it has to be worth seeing, so it is used over the light of the screen. */
+@utility glass {
+  background-color: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--edge);
+  backdrop-filter: blur(40px) saturate(1.4);
+}
+
+/* For glass that floats over anything at all, such as menus. Text on it has to stay readable over a white picture. */
+@utility glass-thick {
+  --glass: var(--glass-thick);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--raised);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes level {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
