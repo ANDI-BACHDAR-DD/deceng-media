@@ -16,11 +16,18 @@ function RoomLight({ color, source, time }: { color: string | null; source: HTML
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (color || !source) return;
-    try {
-      canvas.current?.getContext("2d")?.drawImage(source, 0, 0, 16, 9);
-    } catch {
-      // The first frame is not there yet. The next one will be.
-    }
+    const paint = () => {
+      try {
+        canvas.current?.getContext("2d")?.drawImage(source, 0, 0, 16, 9);
+      } catch {
+        // Nothing to paint yet. One of the events below will come.
+      }
+    };
+    paint();
+    // A video that stands still gives no other sign that its picture has arrived.
+    const signs = ["loadeddata", "seeked"] as const;
+    signs.forEach((sign) => source.addEventListener(sign, paint));
+    return () => signs.forEach((sign) => source.removeEventListener(sign, paint));
   }, [color, source, time]);
   return (
     <div aria-hidden="true" className="pointer-events-none absolute -inset-x-[16%] -inset-y-[20%] -z-10 opacity-(--bloom)">

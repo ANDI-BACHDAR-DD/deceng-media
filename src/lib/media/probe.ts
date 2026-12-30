@@ -12,6 +12,8 @@ export interface Probe {
   strip: { url: string; frames: number } | null;
   peaks: number[] | null;
   playable: boolean;
+  /** Nothing more will be found. */
+  done: boolean;
 }
 
 const FRAMES = 12;
@@ -80,10 +82,10 @@ async function image(file: File): Promise<Probe> {
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.8));
-  return { kind: "image", duration: 0, width, height, strip: blob ? { url: URL.createObjectURL(blob), frames: 1 } : null, peaks: null, playable: true };
+  return { kind: "image", duration: 0, width, height, strip: blob ? { url: URL.createObjectURL(blob), frames: 1 } : null, peaks: null, playable: true, done: true };
 }
 
-/** Looks into a file. `onFound` gets the length first, then the pictures and the sound as they are ready. */
+/** Looks into a file. `onFound` gets the length first, then the sound and the pictures as they are ready. */
 export async function probe(file: File, kind: FileKind, onFound: (probe: Probe) => void): Promise<void> {
   if (kind === "image") return onFound(await image(file));
   const url = URL.createObjectURL(file);
@@ -103,14 +105,12 @@ export async function probe(file: File, kind: FileKind, onFound: (probe: Probe) 
     }
     const duration = Number.isFinite(video.duration) ? video.duration : 0;
     const pictures = video.videoWidth > 0 && video.videoHeight > 0;
-    let found: Probe = { kind: pictures ? "video" : "audio", duration, width: video.videoWidth, height: video.videoHeight, strip: null, peaks: null, playable: true };
+    let found: Probe = { kind: pictures ? "video" : "audio", duration, width: video.videoWidth, height: video.videoHeight, strip: null, peaks: null, playable: true, done: false };
     onFound(found);
-    if (pictures && duration > 0) {
-      found = { ...found, strip: await filmstrip(video, duration).catch(() => null) };
-      onFound(found);
-    }
+    // The sound first: it takes a moment, while going to twelve places in a large video takes seconds.
     found = { ...found, peaks: await waveform(file, duration) };
     onFound(found);
+    onFound({ ...found, strip: pictures && duration > 0 ? await filmstrip(video, duration).catch(() => null) : null, done: true });
   } finally {
     video.removeAttribute("src");
     video.load();

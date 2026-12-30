@@ -43,7 +43,7 @@ export const useTray = create<TrayState>((set, get) => {
         set((state) => ({ files: state.files.map((file) => (file.id === entry.id ? { ...file, kind: found.kind, probe: found } : file)) }));
       };
       // HEVC video on some computers, MKV on most: the browser can't show them, but they stay in the tray for the tools.
-      await probe(entry.file, entry.kind, put).catch(() => put({ kind: entry.kind, duration: 0, width: 0, height: 0, strip: null, peaks: null, playable: false }));
+      await probe(entry.file, entry.kind, put).catch(() => put({ kind: entry.kind, duration: 0, width: 0, height: 0, strip: null, peaks: null, playable: false, done: true }));
     };
     // A photo is read in a moment and doesn't wait behind an hour of video.
     if (entry.kind === "image") void run();

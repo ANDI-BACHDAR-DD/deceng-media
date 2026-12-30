@@ -81,7 +81,7 @@ function FileClip({ clip, entry, active, current, onRemove }: { clip: Placed; en
       <div className="grid h-full place-items-center text-muted">{probe?.playable === false ? <FileVideo2 className="size-5" strokeWidth={1.5} aria-hidden="true" /> : kind === "image" ? <ImageIcon className="size-5" strokeWidth={1.5} aria-hidden="true" /> : null}</div>
     );
   const sound = probe?.peaks ? <Waveform values={probe.peaks} className={cn("size-full", kind === "audio" ? "text-cyan-ink" : "text-violet-ink")} /> : kind === "audio" ? <div className="grid h-full place-items-center"><AudioLines className="size-5 text-cyan-ink" strokeWidth={1.5} aria-hidden="true" /></div> : null;
-  return <Clip clip={clip} name={entry.file.name} kind={kind} active={active} busy={probe === null || (probe.playable && kind !== "image" && !probe.strip && !probe.peaks && probe.duration > 0 && probe.duration < 2400 && kind === "video")} picture={picture} sound={sound} current={current} onRemove={onRemove} />;
+  return <Clip clip={clip} name={entry.file.name} kind={kind} active={active} busy={!probe?.done} picture={picture} sound={sound} current={current} onRemove={onRemove} />;
 }
 
 /** Clips on a ruler under one playhead. Drag anywhere to move it; with a mouse, the example follows the pointer by itself. */
