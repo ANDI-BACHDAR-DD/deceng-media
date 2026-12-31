@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/input";
-import { cloud, googleEnabled } from "@/lib/supabase";
+import { cloud, googleEnabled, RESET_KEY } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { useAccount } from "@/stores/account";
 
@@ -65,8 +65,14 @@ export function AuthForm() {
         if (result.data.session) await refresh();
         else setSent(`Open the link we sent to ${email} on this device to finish.`);
       } else {
-        const result = await auth.resetPasswordForEmail(email, { redirectTo: `${callback}?next=password` });
+        const result = await auth.resetPasswordForEmail(email, { redirectTo: callback });
         if (result.error) throw result.error;
+        // Remembered here and not in the address, which has to be exactly the one that the account server allows.
+        try {
+          localStorage.setItem(RESET_KEY, String(Date.now()));
+        } catch {
+          // Without storage, the link signs in and the password can be changed later.
+        }
         setSent(`If ${email} has an account, a reset link is on its way. Open it on this device.`);
       }
     } catch (problem) {

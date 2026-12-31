@@ -7,6 +7,8 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 export const cloudConfigured = URL_ !== "" && KEY !== "";
+/** Set when somebody asked for a link to choose a new password. */
+export const RESET_KEY = "deceng-media-reset";
 export const SESSION_KEY = "deceng-media-auth";
 
 export type Cloud = SupabaseClient<Database>;

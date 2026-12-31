@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cloud } from "@/lib/supabase";
+import { cloud, RESET_KEY } from "@/lib/supabase";
 import { useAccount } from "@/stores/account";
 
 /** The end of a link from an email, or of a sign-in with Google. The code in the address works once, in this browser only. */
@@ -23,7 +23,15 @@ export function Callback() {
       const { error } = await (await cloud()).auth.exchangeCodeForSession(code);
       if (error) throw error;
       await refresh();
-      router.replace(query.get("next") === "password" ? "/account?view=password" : "/account");
+      let asked = 0;
+      try {
+        asked = Number(localStorage.getItem(RESET_KEY));
+        localStorage.removeItem(RESET_KEY);
+      } catch {
+        // Then nothing was asked, as far as this browser knows.
+      }
+      // Links to a new password work for an hour.
+      router.replace(Date.now() - asked < 3_600_000 ? "/account?view=password" : "/account");
     };
     finish().catch(() => setFailed(true));
   }, [refresh, router]);
