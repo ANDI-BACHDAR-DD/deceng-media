@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      ONNXRUNTIME_NODE_INSTALL: skip
+      SPEECH_MODELS_DIR: ${{ github.workspace }}/.models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # 470 MB of models, which change only together with these files.
+      - uses: actions/cache@v4
+        with:
+          path: .models
+          key: models-${{ hashFiles('scripts/*-models.mjs', 'scripts/pack-onnx.mjs') }}
+      - run: npm ci
+      # Fetches the models and checks their SHA-256, so that the tests below run the real ones.
+      - name: Models and engines
+        run: npm run assets
+      - name: Lint
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      # Without account variables, which is how a fresh copy of the repository is built.
+      - name: Production build
+        run: npm run build

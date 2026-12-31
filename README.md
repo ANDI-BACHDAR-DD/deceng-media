@@ -2,16 +2,19 @@
 
 A private media studio that runs in the browser: compress a video to a size limit, trim, transcribe, clean up sound, record the screen, make a pas foto, and convert photos in bulk. **No file is ever uploaded.** Sister app of [Deceng PDF](https://deceng-pdf.vercel.app).
 
-> **Status: phase 3 of 4.** The five tools for video and sound work. The two for photos arrive in phase 4, and their pages say so.
+**Live: [deceng-media.vercel.app](https://deceng-media.vercel.app)**
 
-| Tool | What it does | Phase |
-|---|---|---|
-| Compress video | Fits a video under 16 MB for WhatsApp, 25 MB for email, 10 MB for a course portal, or a limit of your own, and compares before and after side by side | 2, ready |
-| Trim, merge & speed | Cuts on a timeline with two handles, joins clips of different shapes, plays at 0.75× to 2×, saves as video, MP3 or GIF | 2, ready |
-| Extract & clean audio | MP3 at 192 kbps or WAV from any video or recording, with a filter that makes voices clear | 2, ready |
-| Transcribe | Whisper writes down speech in Indonesian or English on the device. Click a sentence to hear it, correct it, save it as TXT, SRT or VTT, and ask for key points if you like | 3, ready |
-| Record screen & voice | Screen, sound of the computer and microphone in one file, with live levels, pause, and one click to trim, compress or transcribe | 3, ready |
-| Background & pas foto, Batch images | | 4 |
+[![CI](https://github.com/ANDI-BACHDAR-DD/deceng-media/actions/workflows/ci.yml/badge.svg)](https://github.com/ANDI-BACHDAR-DD/deceng-media/actions/workflows/ci.yml)
+
+| Tool | What it does |
+|---|---|
+| Compress video | Fits a video under 16 MB for WhatsApp, 25 MB for email, 10 MB for a course portal, or a limit of your own, and compares before and after side by side |
+| Trim, merge & speed | Cuts on a timeline with two handles, joins clips of different shapes, plays at 0.75× to 2×, saves as video, MP3 or GIF |
+| Extract & clean audio | MP3 at 192 kbps or WAV from any video or recording, with a filter that makes voices clear |
+| Transcribe | Whisper writes down speech in Indonesian or English on the device. Click a sentence to hear it, correct it, save it as TXT, SRT or VTT, and ask for key points if you like |
+| Record screen & voice | Screen, sound of the computer and microphone in one file, with live levels, pause, and one click to trim, compress or transcribe |
+| Background & pas foto | Cuts out a person or a product, puts red (`#DB1514`), blue (`#0090FF`), white, a color of your own or nothing behind it, frames the face for 2×3, 3×4 or 4×6 cm, keeps under 200 KB if asked, and fills a 4R print sheet |
+| Batch images | Up to 50 photos at once to WebP, AVIF, JPG or PNG with a quality and a largest width, shows the place, time and camera hidden in them, and leaves all of it out of the new files |
 
 ## How the privacy promise is kept
 
@@ -21,7 +24,8 @@ flowchart LR
     A[Video, sound, photos] --> B[Memory of the tab]
     B --> C[Timeline: frames, waveform, playback]
     B --> W[FFmpeg in a web worker] --> R[Finished file, saved from the tab]
-    B --> H[Whisper in a web worker] --> T[Transcript]
+    B --> H[Whisper in a web worker<br/>WebGPU or Wasm] --> T[Transcript]
+    B --> P[ISNet and photo encoders<br/>in web workers] --> R
     S[Service worker<br/>app files only] -.-> B
   end
   B -. blocked by CSP and upload guard .-x E[Any server]
@@ -80,6 +84,19 @@ With `GEMINI_API_KEY` set, a button sends the words of a transcript to Google Ge
 
 Screen and microphone come from the browser, are mixed into one sound track, and are written in steps of a second. Chrome and Safari write MP4 where they can encode AAC, other browsers WebM. Afterwards FFmpeg puts the file in order without encoding it again, because browsers write recordings that don't say how long they are. Phones don't let websites record the screen, so there it records voices. The sound of the computer is available in Chrome and Edge.
 
+## The photo tools
+
+One model cuts out people, products and animals: [ISNet](https://github.com/xuebinqin/DIS) for general use, at 1024 × 1024 points, in a worker ([`src/lib/photo`](src/lib/photo)).
+
+- **A quarter of its size.** The build fetches the original of 178 MB and [`scripts/pack-onnx.mjs`](scripts/pack-onnx.mjs) stores its weights as 8-bit numbers with a scale for each channel. The calculation stays in 32 bits. On our test photos the outline changes by 0.03 % on average, and the download is 47 MB.
+- **Edges that follow hair.** A guided filter carries the outline from the grid of the model to the full photo.
+- **No rim of the old background.** Along the edge, the light of the old background is worked out and taken from the colors. A white wall would leave a white rim on red otherwise.
+- **The face is found from the outline.** From the top, a person gets wider until the ears, narrower at the neck and much wider at the shoulders. That is enough to frame a pas foto, and the frame can be moved.
+- **Right on paper.** A pas foto is written at 600 dpi with its size inside the file, so 3 × 4 cm comes out of a printer as 3 × 4 cm at 100 %. The 4R sheet holds 18 of 2×3, 9 of 3×4 or 4 of 4×6.
+- **Metadata can't survive.** A converted photo is painted anew from its points. Nothing else of the old file is copied, whatever it is called.
+
+A cutout took 12 seconds on a computer with two cores and is faster with more. Fine hair before a busy background and glass are hard for the model, so look at the result before you hand it in.
+
 ## What else works
 
 - Drop or choose MP4, MOV, WebM, MP3, M4A, WAV, OGG, FLAC, JPG, PNG, WebP and AVIF files. They are recognized by content, not by name. MKV, AVI and HEVC stay in the tray where the browser can't play them.
@@ -100,8 +117,8 @@ You need Node.js 22 or later.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, the first run downloads 290 MB of speech models
-npm test             # unit tests, the real video engine, and the migrations with their policies on an embedded Postgres
+npm run dev          # http://localhost:3000, the first run downloads 470 MB of models
+npm test             # unit tests, the real engines and models, and the migrations with their policies on an embedded Postgres
 npm run lint && npm run typecheck
 npm run build && npm start   # the service worker exists only in this build
 ```
@@ -119,6 +136,10 @@ npm run build && npm start   # the service worker exists only in this build
 | `GEMINI_API_KEY` | optional | Summaries of transcripts. Secret: it is read on the server only |
 | `GEMINI_MODEL` | optional | Another Gemini model for summaries |
 
+## Checks
+
+`npm test` runs 179 tests. They include the real engines: FFmpeg encodes and measures videos, Whisper writes down a sentence, ISNet cuts out a cup of coffee, and the database migrations run on an embedded Postgres to prove that nobody reads the rows of somebody else. GitHub Actions runs lint, types, tests and a production build on every push.
+
 ## Install it on a phone
 
 - **Android:** open the site in Chrome, then menu, Install app.
@@ -126,13 +147,13 @@ npm run build && npm start   # the service worker exists only in this build
 
 ## Stack
 
-Next.js 15 (App Router, all pages static), React 19, TypeScript in strict mode, Tailwind CSS 4, Radix UI in the shadcn/ui style, Framer Motion, Zustand, ffmpeg.wasm 0.13, Transformers.js 4, Vercel AI SDK, Supabase, Vitest with PGlite.
+Next.js 15 (App Router, all pages static), React 19, TypeScript in strict mode, Tailwind CSS 4, Radix UI in the shadcn/ui style, Framer Motion, Zustand, ffmpeg.wasm 0.13, Transformers.js 4, ONNX Runtime Web, the WebP and AVIF encoders of Squoosh, Vercel AI SDK, Supabase, Vitest with PGlite.
 
 ## Licences of the engines
 
 The app loads `@ffmpeg/core`, a build of FFmpeg with x264 and LAME, under **GPL-2.0-or-later**. Its source is at [ffmpegwasm/ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm). `scripts/copy-assets.mjs` copies it unchanged from npm into `public/ffmpeg` before each build.
 
-The Whisper models are MIT (OpenAI), and their conversion by Xenova is Apache-2.0. ONNX Runtime is MIT. The example speech is from the inaugural address of John F. Kennedy, 1961, a work of the United States government in the public domain.
+The Whisper models are MIT (OpenAI), and their conversion by Xenova is Apache-2.0. ONNX Runtime is MIT. ISNet is Apache-2.0 (Xuebin Qin and others), converted to ONNX by [rembg](https://github.com/danielgatis/rembg) (MIT). The encoders from jSquash and Squoosh are Apache-2.0. The example photo of a coffee cup is by Rachel Michetti, CC0. The example speech is from the inaugural address of John F. Kennedy, 1961, a work of the United States government in the public domain.
 
 ## Author
 
