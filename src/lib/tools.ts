@@ -14,11 +14,6 @@ export interface Tool {
   accepts: readonly FileKind[];
   /** Words people type to find it, Indonesian ones included. */
   keywords: readonly string[];
-  /** What the finished tool offers, in the order of the work. */
-  steps: readonly string[];
-  /** The build phase that delivers the engine, and whether it is here. */
-  phase: 2 | 3 | 4;
-  ready: boolean;
 }
 
 export const TOOLS: readonly Tool[] = [
@@ -30,9 +25,6 @@ export const TOOLS: readonly Tool[] = [
     group: "Video",
     accepts: ["video"],
     keywords: ["shrink", "size", "whatsapp", "email", "gmail", "mb", "kompres", "kecilkan", "ukuran", "perkecil", "mp4"],
-    steps: ["Choose WhatsApp (16 MB), email (25 MB), a course portal (10 MB) or your own limit", "See the expected size and quality before you start", "Compare both versions side by side, then save"],
-    phase: 2,
-    ready: true,
   },
   {
     slug: "trim-merge",
@@ -42,9 +34,6 @@ export const TOOLS: readonly Tool[] = [
     group: "Video",
     accepts: ["video", "audio"],
     keywords: ["cut", "join", "gif", "speed", "faster", "potong", "gabung", "percepat", "kecepatan"],
-    steps: ["Drag both ends of the clip while the picture follows", "Join several clips in any order", "Play at 0.75 to 2 times the speed, with voices at their natural pitch", "Save as MP4, MP3 or GIF"],
-    phase: 2,
-    ready: true,
   },
   {
     slug: "recorder",
@@ -54,9 +43,6 @@ export const TOOLS: readonly Tool[] = [
     group: "Video",
     accepts: [],
     keywords: ["screen", "capture", "microphone", "obs", "rekam", "layar", "suara", "presentasi", "demo"],
-    steps: ["Pick a screen, a window or a tab, with its sound and your microphone", "Watch the level of your voice while you record, and pause when you need to", "Save it, or send it on to trim or compress"],
-    phase: 3,
-    ready: true,
   },
   {
     slug: "transcribe",
@@ -66,9 +52,6 @@ export const TOOLS: readonly Tool[] = [
     group: "Sound",
     accepts: ["audio", "video"],
     keywords: ["whisper", "subtitle", "srt", "vtt", "text", "lecture", "meeting", "transkrip", "transkripsi", "kuliah", "rapat", "notulen"],
-    steps: ["Choose Indonesian, English or automatic detection", "Click any sentence and the recording jumps there", "Save as TXT, or as SRT or VTT subtitles", "Ask for key points and tasks if you like. Only the text is sent, and only when you press the button"],
-    phase: 3,
-    ready: true,
   },
   {
     slug: "audio-studio",
@@ -78,21 +61,15 @@ export const TOOLS: readonly Tool[] = [
     group: "Sound",
     accepts: ["video", "audio"],
     keywords: ["mp3", "wav", "noise", "voice", "podcast", "loudness", "jernihkan", "bising", "ekstrak", "suara"],
-    steps: ["Take the sound out of any video", "Switch on voice clarity: less rumble, less hiss, even loudness", "Compare before and after, then save as MP3 or WAV"],
-    phase: 2,
-    ready: true,
   },
   {
     slug: "background-remover",
     name: "Background & pas foto",
     summary: "Remove a background, or make a red or blue 3×4 photo",
-    description: "Cut out a person or a product on your own device. Put an official red or blue behind a portrait, and crop it to 3×4 or 4×6.",
+    description: "Cut out a person or a product on your own device. Put an official red or blue behind a portrait, and crop it to 2×3, 3×4 or 4×6.",
     group: "Photo",
     accepts: ["image"],
     keywords: ["background", "remove", "passport", "portrait", "transparent", "png", "3x4", "4x6", "latar", "hapus", "merah", "biru", "cpns", "produk", "umkm"],
-    steps: ["Remove the background with one click", "Choose transparent, red, blue or white", "Crop to 3×4, 4×6 or square, then save"],
-    phase: 4,
-    ready: false,
   },
   {
     slug: "image-batch",
@@ -102,9 +79,6 @@ export const TOOLS: readonly Tool[] = [
     group: "Photo",
     accepts: ["image"],
     keywords: ["convert", "webp", "avif", "jpg", "png", "resize", "exif", "gps", "location", "privacy", "konversi", "massal", "lokasi", "produk", "umkm"],
-    steps: ["Drop up to 50 photos at once", "Choose the format, quality and largest width", "Remove place, time and camera from every photo", "Save all of them as one ZIP"],
-    phase: 4,
-    ready: false,
   },
 ];
 
