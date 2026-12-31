@@ -4,17 +4,24 @@
   "private": true,
   "description": "Private media studio: compress, transcribe, trim, record and edit photos inside the browser, with no file uploads",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/build-service-worker.mjs",
+    "dev": "npm run assets && next dev",
+    "build": "npm run assets && next build && node scripts/build-service-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "assets": "node scripts/copy-assets.mjs"
   },
   "dependencies": {
+    "@ffmpeg/core": "^0.13.0",
+    "@ffmpeg/core-mt": "^0.13.0",
+    "@ffmpeg/ffmpeg": "^0.13.0",
+    "@ffmpeg/util": "^0.13.0",
     "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -44,5 +51,7 @@
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
-  "overrides": { "postcss": "^8.5.10" }
+  "overrides": {
+    "postcss": "^8.5.10"
+  }
 }

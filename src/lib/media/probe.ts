@@ -62,7 +62,7 @@ async function filmstrip(video: HTMLVideoElement, duration: number): Promise<Pro
   return blob ? { url: URL.createObjectURL(blob), frames: FRAMES } : null;
 }
 
-async function waveform(file: File, duration: number): Promise<number[] | null> {
+export async function waveform(file: Blob, duration: number): Promise<number[] | null> {
   if (duration > MOST_SECONDS || file.size > MOST_BYTES) return null;
   try {
     // A context at 8 kHz makes the browser hand over a sixth of the samples. A drawing needs no more.
@@ -85,9 +85,8 @@ async function image(file: File): Promise<Probe> {
   return { kind: "image", duration: 0, width, height, strip: blob ? { url: URL.createObjectURL(blob), frames: 1 } : null, peaks: null, playable: true, done: true };
 }
 
-/** Looks into a file. `onFound` gets the length first, then the sound and the pictures as they are ready. */
-export async function probe(file: File, kind: FileKind, onFound: (probe: Probe) => void): Promise<void> {
-  if (kind === "image") return onFound(await image(file));
+/** Opens a file in a hidden player for as long as `look` needs it. */
+async function opened<T>(file: File, look: (video: HTMLVideoElement) => Promise<T>): Promise<T> {
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.muted = true;
@@ -97,6 +96,18 @@ export async function probe(file: File, kind: FileKind, onFound: (probe: Probe) 
     const loaded = once(video, "loadeddata", 15_000);
     video.src = url;
     await loaded;
+    return await look(video);
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** The length and the shape of a file, which the tools need before anything else. Photos are done after this. */
+export function measure(file: File, kind: FileKind): Promise<Probe> {
+  if (kind === "image") return image(file);
+  return opened(file, async (video) => {
     if (!Number.isFinite(video.duration)) {
       // Recordings made in a browser don't say how long they are until somebody goes to their end.
       const known = once(video, "durationchange", 4000);
@@ -105,15 +116,14 @@ export async function probe(file: File, kind: FileKind, onFound: (probe: Probe) 
     }
     const duration = Number.isFinite(video.duration) ? video.duration : 0;
     const pictures = video.videoWidth > 0 && video.videoHeight > 0;
-    let found: Probe = { kind: pictures ? "video" : "audio", duration, width: video.videoWidth, height: video.videoHeight, strip: null, peaks: null, playable: true, done: false };
-    onFound(found);
-    // The sound first: it takes a moment, while going to twelve places in a large video takes seconds.
-    found = { ...found, peaks: await waveform(file, duration) };
-    onFound(found);
-    onFound({ ...found, strip: pictures && duration > 0 ? await filmstrip(video, duration).catch(() => null) : null, done: true });
-  } finally {
-    video.removeAttribute("src");
-    video.load();
-    URL.revokeObjectURL(url);
-  }
+    return { kind: pictures ? "video" : "audio", duration, width: video.videoWidth, height: video.videoHeight, strip: null, peaks: null, playable: true, done: false };
+  });
+}
+
+/** What the timeline draws. The sound first: it takes a moment, while going to twelve places in a large video takes seconds. */
+export async function draw(file: File, found: Probe, onFound: (more: Pick<Probe, "peaks" | "strip" | "done">) => void): Promise<void> {
+  const peaks = await waveform(file, found.duration);
+  onFound({ peaks, strip: null, done: false });
+  const strip = found.kind === "video" && found.duration > 0 ? await opened(file, (video) => filmstrip(video, found.duration)).catch(() => null) : null;
+  onFound({ peaks, strip, done: true });
 }

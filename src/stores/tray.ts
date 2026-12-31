@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { detectKind, type FileKind } from "@/lib/files";
 import { plural } from "@/lib/format";
-import { probe, type Probe } from "@/lib/media/probe";
+import { draw, measure, type Probe } from "@/lib/media/probe";
 
 export interface TrayFile {
   id: string;
@@ -22,6 +22,8 @@ interface TrayState {
   add: (files: Iterable<File>) => Promise<TrayFile[]>;
   remove: (id: string) => void;
   clear: () => void;
+  /** What the video engine found out about a file that the browser can't open. */
+  learn: (id: string, found: Pick<Probe, "duration" | "width" | "height">) => void;
   setDragging: (dragging: boolean) => void;
   setSheetOpen: (open: boolean) => void;
   dismiss: () => void;
@@ -29,25 +31,37 @@ interface TrayState {
 
 const forget = (entry: TrayFile) => entry.probe?.strip && URL.revokeObjectURL(entry.probe.strip.url);
 
-/** One file after the other. Several videos decoding at once bring a phone to its knees. */
-let queue: Promise<unknown> = Promise.resolve();
+/**
+ * One file after the other, because several videos decoding at once bring a phone to its knees. The lengths have a line of their own:
+ * joining clips needs all of them, and shouldn't wait for the pictures of the first.
+ */
+let sizes: Promise<unknown> = Promise.resolve();
+let drawings: Promise<unknown> = Promise.resolve();
 
 /** The files somebody is working on. They live in the memory of this tab: nothing here is written to disk or sent anywhere. */
 export const useTray = create<TrayState>((set, get) => {
   function look(entry: TrayFile) {
     const here = () => get().files.some((file) => file.id === entry.id);
-    const run = async () => {
+    const put = (change: Partial<Probe> & Pick<Probe, "strip">, whole?: Probe) => {
+      if (!here()) return change.strip && URL.revokeObjectURL(change.strip.url);
+      set((state) => ({
+        files: state.files.map((file) => {
+          if (file.id !== entry.id) return file;
+          const found = whole ?? (file.probe ? { ...file.probe, ...change } : null);
+          return found ? { ...file, kind: found.kind, probe: found } : file;
+        }),
+      }));
+    };
+    const size = async () => {
       if (!here()) return;
-      const put = (found: Probe) => {
-        if (!here()) return found.strip && URL.revokeObjectURL(found.strip.url);
-        set((state) => ({ files: state.files.map((file) => (file.id === entry.id ? { ...file, kind: found.kind, probe: found } : file)) }));
-      };
       // HEVC video on some computers, MKV on most: the browser can't show them, but they stay in the tray for the tools.
-      await probe(entry.file, entry.kind, put).catch(() => put({ kind: entry.kind, duration: 0, width: 0, height: 0, strip: null, peaks: null, playable: false, done: true }));
+      const found = await measure(entry.file, entry.kind).catch((): Probe => ({ kind: entry.kind, duration: 0, width: 0, height: 0, strip: null, peaks: null, playable: false, done: true }));
+      put(found, found);
+      if (!found.done) drawings = drawings.then(async () => here() && (await draw(entry.file, found, put).catch(() => put({ strip: null, done: true }))));
     };
     // A photo is read in a moment and doesn't wait behind an hour of video.
-    if (entry.kind === "image") void run();
-    else queue = queue.then(run);
+    if (entry.kind === "image") void size();
+    else sizes = sizes.then(size);
   }
   return {
     files: [],
@@ -79,6 +93,7 @@ export const useTray = create<TrayState>((set, get) => {
       get().files.forEach(forget);
       set({ files: [], notice: null });
     },
+    learn: (id, found) => set((state) => ({ files: state.files.map((file) => (file.id === id && file.probe ? { ...file, probe: { ...file.probe, ...found } } : file)) })),
     setDragging: (dragging) => set({ dragging }),
     setSheetOpen: (sheetOpen) => set({ sheetOpen }),
     dismiss: () => set({ notice: null }),

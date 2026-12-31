@@ -9,3 +9,5 @@ next-env.d.ts
 .DS_Store
 # Written by the build
 public/sw.js
+# Copied from the installed packages
+public/ffmpeg/

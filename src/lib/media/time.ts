@@ -20,3 +20,12 @@ const STEPS = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
 export function rulerStep(seconds: number, most: number): number {
   return STEPS.find((step) => seconds / step <= Math.max(1, most)) ?? 7200;
 }
+
+/** Reads 90, 1:30, 01:30.5 or 1:02:03. Null for anything else. */
+export function parseTime(text: string): number | null {
+  const parts = text.trim().replace(",", ".").split(":");
+  if (parts.length > 3 || !parts.every((part, index) => (index === parts.length - 1 ? /^\d+(\.\d+)?$/ : /^\d+$/).test(part))) return null;
+  const numbers = parts.map(Number);
+  if (numbers.slice(1).some((value) => value >= 60)) return null;
+  return numbers.reduce((sum, value) => sum * 60 + value, 0);
+}

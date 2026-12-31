@@ -7,9 +7,12 @@ const root = new URL("..", import.meta.url);
 const walk = (folder) =>
   readdirSync(new URL(folder, root), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${folder}${entry.name}/`) : [`${folder}${entry.name}`]));
 
+/** The engine itself, over 30 MB each. The app keeps it when it is first needed, in a cache that outlives a release of the app. */
+const ON_DEMAND = /\.wasm$/;
+
 const files = [
   ...walk(".next/static/").filter((file) => !file.endsWith(".map")).map((file) => `/_next/${file.slice(".next/".length)}`),
-  ...walk("public/").filter((file) => file !== "public/sw.js").map((file) => file.slice("public".length)),
+  ...walk("public/").filter((file) => file !== "public/sw.js" && !ON_DEMAND.test(file)).map((file) => file.slice("public".length)),
 ].map((file) => encodeURI(file)).sort();
 
 /** @type {{ routes: Record<string, unknown> }} */
