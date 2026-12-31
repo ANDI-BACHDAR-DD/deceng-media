@@ -32,7 +32,7 @@ export const TOOLS: readonly Tool[] = [
     keywords: ["shrink", "size", "whatsapp", "email", "gmail", "mb", "kompres", "kecilkan", "ukuran", "perkecil", "mp4"],
     steps: ["Choose WhatsApp (16 MB), email (25 MB), a course portal (10 MB) or your own limit", "See the expected size and quality before you start", "Compare both versions side by side, then save"],
     phase: 2,
-    ready: false,
+    ready: true,
   },
   {
     slug: "trim-merge",
@@ -44,7 +44,7 @@ export const TOOLS: readonly Tool[] = [
     keywords: ["cut", "join", "gif", "speed", "faster", "potong", "gabung", "percepat", "kecepatan"],
     steps: ["Drag both ends of the clip while the picture follows", "Join several clips in any order", "Play at 0.75 to 2 times the speed, with voices at their natural pitch", "Save as MP4, MP3 or GIF"],
     phase: 2,
-    ready: false,
+    ready: true,
   },
   {
     slug: "recorder",
@@ -80,7 +80,7 @@ export const TOOLS: readonly Tool[] = [
     keywords: ["mp3", "wav", "noise", "voice", "podcast", "loudness", "jernihkan", "bising", "ekstrak", "suara"],
     steps: ["Take the sound out of any video", "Switch on voice clarity: less rumble, less hiss, even loudness", "Compare before and after, then save as MP3 or WAV"],
     phase: 2,
-    ready: false,
+    ready: true,
   },
   {
     slug: "background-remover",

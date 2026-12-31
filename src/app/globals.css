@@ -123,6 +123,16 @@
   --glass: var(--glass-thick);
 }
 
+/* The place of a picture in a tool: never so tall that its controls leave the window. */
+@utility screen {
+  position: relative;
+  margin-inline: auto;
+  max-width: calc(46dvh * 16 / 9);
+  @media (width < 40rem) {
+    max-width: none;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

@@ -10,9 +10,10 @@ import { Waveform } from "./waveform";
 
 /**
  * The room behind the screen, lit by what the screen shows. For a drawing or a sound it is one color. For a real video or photo it
- * is the picture itself, painted on a canvas of a few pixels and blurred until only its light is left.
+ * is the picture itself, painted on a canvas of a few pixels and blurred until only its light is left. It lies behind everything up to
+ * the next element with "isolate", so that it never falls on text.
  */
-function RoomLight({ color, source, time }: { color: string | null; source: HTMLVideoElement | HTMLImageElement | null; time: number }) {
+export function RoomLight({ color, source, time }: { color: string | null; source: HTMLVideoElement | HTMLImageElement | null; time: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (color || !source) return;
@@ -89,7 +90,7 @@ export function Viewer({ deck, entry, children }: { deck: Deck; entry: TrayFile 
   const color = sample ? sample.glow(time) : entry?.kind === "audio" ? "#06b6d4" : entry?.probe?.playable === false ? "#5b6178" : null;
 
   return (
-    <div className="relative isolate">
+    <div className="relative">
       <RoomLight color={color} source={source} time={time} />
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-[var(--screen-shadow),0_0_0_1px_rgb(255_255_255/0.14)]">
         {sample ? (

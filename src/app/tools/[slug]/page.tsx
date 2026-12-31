@@ -20,7 +20,7 @@ export default async function ToolPage({ params }: Props) {
   const tool = toolBySlug((await params).slug);
   if (!tool) notFound();
   return (
-    <div className="mx-auto max-w-[1280px] pt-3">
+    <div className="mx-auto isolate max-w-[1280px] pt-3">
       <h1 className="pt-3 text-[32px] leading-[1.05] font-extrabold tracking-[-0.045em] md:pt-5 md:text-[52px]">{tool.name}</h1>
       <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted md:text-base">{tool.description}</p>
       <ToolBody slug={tool.slug} />
