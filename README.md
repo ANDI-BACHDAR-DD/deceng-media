@@ -88,7 +88,7 @@ Screen and microphone come from the browser, are mixed into one sound track, and
 
 One model cuts out people, products and animals: [ISNet](https://github.com/xuebinqin/DIS) for general use, at 1024 × 1024 points, in a worker ([`src/lib/photo`](src/lib/photo)).
 
-- **A quarter of its size.** The build fetches the original of 178 MB and [`scripts/pack-onnx.mjs`](scripts/pack-onnx.mjs) stores its weights as 8-bit numbers with a scale for each channel. The calculation stays in 32 bits. On our test photos the outline changes by 0.03 % on average, and the download is 47 MB.
+- **A quarter of its size.** The build fetches the original of 178 MB and [`scripts/pack-onnx.mjs`](scripts/pack-onnx.mjs) stores its weights as 8-bit numbers with a scale for each channel. The calculation stays in 32 bits. On our test photos the outline changes by less than 0.2 % on average, and the download is 47 MB.
 - **Edges that follow hair.** A guided filter carries the outline from the grid of the model to the full photo.
 - **No rim of the old background.** Along the edge, the light of the old background is worked out and taken from the colors. A white wall would leave a white rim on red otherwise.
 - **The face is found from the outline.** From the top, a person gets wider until the ears, narrower at the neck and much wider at the shoulders. That is enough to frame a pas foto, and the frame can be moved.
