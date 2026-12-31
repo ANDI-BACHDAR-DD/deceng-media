@@ -8,9 +8,9 @@ const walk = (folder) =>
   readdirSync(new URL(folder, root), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${folder}${entry.name}/`) : [`${folder}${entry.name}`]));
 
 /** The engine and the speech models, up to 70 MB each. The app keeps them when they are first needed, in caches that outlive a release. */
-const ON_DEMAND = /\.wasm$|\/speech\/[^/]+\/[^/]+\//;
+const ON_DEMAND = /\.(wasm|onnx)$|\/speech\/[^/]+\/[^/]+\//;
 
-// The bundler adds a copy of the speech runtime that nothing loads: the app takes its own from /speech.
+// The bundler adds copies of runtimes and codecs that nothing loads: the app takes its own from /speech and /photo.
 for (const file of walk(".next/static/media/")) if (file.endsWith(".wasm")) rmSync(new URL(file, root));
 
 const files = [

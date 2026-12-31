@@ -12,3 +12,6 @@ public/sw.js
 # Copied from the installed packages
 public/ffmpeg/
 public/speech/
+public/photo/
+# Models fetched by CI
+.models/
