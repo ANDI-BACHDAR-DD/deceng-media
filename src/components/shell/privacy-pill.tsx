@@ -57,7 +57,7 @@ export function PrivacyPill() {
           <dl className="mt-3 divide-y divide-line border-y">
             <Row label="Files open now">{files.length === 0 ? "none" : `${plural(files.length, "file")}, ${formatBytes(held)}`}</Row>
             <Row label="Files uploaded"><span className="text-emerald-ink">0</span></Row>
-            <Row label={cloudConfigured ? "Text sent to your account" : "Data sent"}>{formatBytes(sent.bytes)}</Row>
+            <Row label={cloudConfigured ? "Text sent" : "Data sent"}>{formatBytes(sent.bytes)}</Row>
             {sent.blocked > 0 ? <Row label="Requests refused">{sent.blocked}</Row> : null}
             <Row label="Works offline">{offlineReady ? (online ? "ready" : "offline now") : "not yet"}</Row>
           </dl>

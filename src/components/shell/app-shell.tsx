@@ -19,6 +19,7 @@ import { useTray } from "@/stores/tray";
 import { useUi } from "@/stores/ui";
 import { CommandMenu } from "./command-menu";
 import { InstallButton } from "./install";
+import { JobPill } from "./job-pill";
 import { PrivacyPill } from "./privacy-pill";
 import { Runtime } from "./runtime";
 import { ThemeToggle } from "./theme-toggle";
@@ -72,6 +73,7 @@ function Header() {
             <Search className="size-4" strokeWidth={1.75} aria-hidden="true" />Find a tool<kbd className="ml-3 font-mono text-[11px] text-faint">{mac ? "⌘ K" : "Ctrl K"}</kbd>
           </button>
           {count > 0 ? <button type="button" onClick={() => openTray(true)} className="hidden h-9 items-center gap-2 rounded-full border border-line-strong bg-track px-3.5 text-[13px] font-medium transition-colors hover:bg-raised-2 lg:flex"><ListVideo className="size-4 text-muted" strokeWidth={1.75} aria-hidden="true" />{plural(count, "file")}</button> : null}
+          <JobPill />
           <PrivacyPill />
           <ThemeToggle />
           <InstallButton className="hidden rounded-full lg:inline-flex" />

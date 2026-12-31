@@ -11,6 +11,8 @@ const loading = () => <div className="mt-8 min-h-[440px]" role="status" aria-lab
 const ENGINES: Partial<Record<ToolSlug, ComponentType>> = {
   "compress-video": dynamic(() => import("./compress/compress-tool"), { ssr: false, loading }),
   "trim-merge": dynamic(() => import("./trim/trim-tool"), { ssr: false, loading }),
+  transcribe: dynamic(() => import("./transcribe/transcribe-tool"), { ssr: false, loading }),
+  recorder: dynamic(() => import("./recorder/recorder-tool"), { ssr: false, loading }),
   "audio-studio": dynamic(() => import("./audio/audio-tool"), { ssr: false, loading }),
 };
 

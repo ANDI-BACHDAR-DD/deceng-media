@@ -56,7 +56,7 @@ export const TOOLS: readonly Tool[] = [
     keywords: ["screen", "capture", "microphone", "obs", "rekam", "layar", "suara", "presentasi", "demo"],
     steps: ["Pick a screen, a window or a tab, with its sound and your microphone", "Watch the level of your voice while you record, and pause when you need to", "Save it, or send it on to trim or compress"],
     phase: 3,
-    ready: false,
+    ready: true,
   },
   {
     slug: "transcribe",
@@ -68,7 +68,7 @@ export const TOOLS: readonly Tool[] = [
     keywords: ["whisper", "subtitle", "srt", "vtt", "text", "lecture", "meeting", "transkrip", "transkripsi", "kuliah", "rapat", "notulen"],
     steps: ["Choose Indonesian, English or automatic detection", "Click any sentence and the recording jumps there", "Save as TXT, or as SRT or VTT subtitles", "Ask for key points and tasks if you like. Only the text is sent, and only when you press the button"],
     phase: 3,
-    ready: false,
+    ready: true,
   },
   {
     slug: "audio-studio",

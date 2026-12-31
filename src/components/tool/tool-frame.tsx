@@ -24,7 +24,7 @@ export function ToolFrame({ children, settings }: { children: ReactNode; setting
   );
 }
 
-export function EmptyTool({ slug }: { slug: ToolSlug }) {
+export function EmptyTool({ slug, children }: { slug: ToolSlug; children?: ReactNode }) {
   const tool = toolBySlug(slug);
   const dragging = useTray((state) => state.dragging);
   if (!tool) return null;
@@ -34,6 +34,7 @@ export function EmptyTool({ slug }: { slug: ToolSlug }) {
         <motion.div initial="rest" animate={dragging ? "active" : "rest"} whileHover="active" className="h-[220px]"><Vignette slug={slug} /></motion.div>
         <p className="mt-6 text-xl font-bold tracking-[-0.03em]">{dragging ? "Let go to open" : `Add ${tool.accepts.map((kind) => TAKES[kind]).join(" or ")}`}</p>
         <FilePicker kinds={tool.accepts}>{(open) => <Button variant="primary" size="lg" className="mt-5" onClick={open}><FolderOpen strokeWidth={2} /> Choose files</Button>}</FilePicker>
+        {children ? <div>{children}</div> : null}
       </div>
     </div>
   );

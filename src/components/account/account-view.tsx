@@ -6,6 +6,7 @@ import { Field } from "@/components/ui/input";
 import { formatBytes } from "@/lib/format";
 import { cloud, cloudConfigured } from "@/lib/supabase";
 import { useAccount } from "@/stores/account";
+import { SavedList } from "./saved-list";
 import { AuthForm, explain } from "./auth-form";
 
 function NewPassword({ onDone }: { onDone: () => void }) {
@@ -92,6 +93,7 @@ export function AccountView() {
           <div className="grid gap-1 py-4 sm:grid-cols-[150px_1fr]"><dt className="font-semibold">Kept in an account</dt><dd className="text-muted">Transcripts and summaries you choose to save, and counts of what the tools did</dd></div>
           <div className="grid gap-1 py-4 sm:grid-cols-[150px_1fr]"><dt className="font-semibold">Never kept</dt><dd className="text-muted">Videos, recordings, photos, and their names</dd></div>
         </dl>
+        {status === "signed-in" ? <SavedList /> : null}
       </div>
       <section aria-label="Account" className="self-start glass rounded-2xl p-6 sm:p-7">
         {!cloudConfigured ? (
