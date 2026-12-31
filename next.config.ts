@@ -4,8 +4,9 @@ const dev = process.env.NODE_ENV === "development";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
 
 /**
- * connect-src is the privacy promise in a form the browser enforces: a page of Deceng Media can open connections to this site,
- * which has no endpoint that takes a file, and to the account database. Everything else is refused before a byte leaves.
+ * connect-src is the privacy promise in a form the browser enforces: a page of Deceng Media can open connections to this site and to the
+ * account database. Everything else is refused before a byte leaves. This site has one endpoint, /api/summary. It takes the words of a
+ * transcript when somebody asks for a summary, and refuses files.
  */
 const csp = [
   "default-src 'self'",

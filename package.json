@@ -15,14 +15,17 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "icons": "node scripts/build-icons.mjs",
-    "assets": "node scripts/copy-assets.mjs"
+    "assets": "node scripts/copy-assets.mjs && node scripts/fetch-models.mjs"
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.150",
     "@ffmpeg/core": "^0.13.0",
     "@ffmpeg/core-mt": "^0.13.0",
     "@ffmpeg/ffmpeg": "^0.13.0",
     "@ffmpeg/util": "^0.13.0",
+    "@huggingface/transformers": "4.4.0",
     "@supabase/supabase-js": "^2.121.0",
+    "ai": "7.1.23",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -33,6 +36,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
+    "zod": "4.6.7",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

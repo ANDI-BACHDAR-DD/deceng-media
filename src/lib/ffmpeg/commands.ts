@@ -114,4 +114,10 @@ export function audioCommand(input: string, output: string, format: AudioFormat,
   ];
 }
 
+/** The sound as a speech model takes it: 16,000 samples a second, one channel, in files of a minute each. */
+export const decodeCommand = (input: string, pattern: string) => ["-i", input, "-vn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-f", "segment", "-segment_time", "60", "-segment_format", "s16le", "-y", pattern];
+
+/** Puts a recording into order without encoding it again: browsers write files that don't say how long they are, and players can't jump in them. */
+export const finishCommand = (input: string, output: string) => ["-fflags", "+genpts", "-i", input, "-map", "0", "-c", "copy", ...PRIVATE, ...(/\.(mp4|m4a)$/.test(output) ? WEB : []), "-y", output];
+
 export const probeCommand = (input: string, output: string) => ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", "-o", output, input];

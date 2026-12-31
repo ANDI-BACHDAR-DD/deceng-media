@@ -1,5 +1,6 @@
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { create } from "zustand";
+import { ArrivalError, isKept, keep } from "@/lib/kept";
 import { probeCommand } from "./commands";
 import { parseInfo, type MediaInfo } from "./info";
 import release from "./release.json";
@@ -34,45 +35,22 @@ export const isAbort = (problem: unknown) => problem instanceof DOMException && 
 let threadsBroken = false;
 const chooseCore = (): Core => (!threadsBroken && typeof SharedArrayBuffer !== "undefined" && window.crossOriginIsolated ? "threads" : "single");
 
+const wasmOf = (core: Core) => ({ url: `${BASE}/${core}/ffmpeg-core.wasm`, bytes: release.sizes[core] });
+
 /** The engine, from the device if it is here already. The first time it is counted as it arrives. */
 async function engineFile(core: Core, signal: AbortSignal): Promise<Blob> {
-  const url = `${BASE}/${core}/ffmpeg-core.wasm`;
-  const cache = typeof caches === "undefined" ? null : await caches.open(CACHE).catch(() => null);
-  const kept = await cache?.match(url);
-  if (kept) return new Blob([await kept.arrayBuffer()], { type: "application/wasm" });
-  const total = release.sizes[core];
-  let done = 0;
-  useEngineState.setState({ arriving: { done, total } });
   try {
-    const response = await fetch(url, { signal });
-    if (!response.ok || !response.body) throw new EngineError("offline");
-    const parts: Uint8Array<ArrayBuffer>[] = [];
-    for (const reader = response.body.getReader(); ; ) {
-      const { done: end, value } = await reader.read();
-      if (end) break;
-      parts.push(value as Uint8Array<ArrayBuffer>);
-      done += value.length;
-      useEngineState.setState({ arriving: { done, total } });
-    }
-    if (done !== total) throw new EngineError("offline");
-    const file = new Blob(parts, { type: "application/wasm" });
-    await cache?.put(url, new Response(file, { headers: { "content-type": "application/wasm" } })).catch(() => undefined);
-    // Engines of older versions have no use any more.
-    if (cache) for (const name of await caches.keys()) if (name.startsWith("engine-") && name !== CACHE) await caches.delete(name);
-    return file;
+    const [file] = await keep(CACHE, [wasmOf(core)], signal, (arriving) => useEngineState.setState({ arriving }));
+    return new Blob([await file!.arrayBuffer()], { type: "application/wasm" });
   } catch (problem) {
-    if (isAbort(problem) || problem instanceof EngineError) throw problem;
-    throw new EngineError("offline");
-  } finally {
-    useEngineState.setState({ arriving: null });
+    throw problem instanceof ArrivalError ? new EngineError("offline") : problem;
   }
 }
 
 /** Whether an engine is on this device already, so that nobody is told about a download that won't happen. */
 export async function lookForEngine(): Promise<void> {
   if (useEngineState.getState().ready || typeof caches === "undefined") return;
-  const kept = await caches.match(`${BASE}/${chooseCore()}/ffmpeg-core.wasm`, { cacheName: CACHE }).catch(() => undefined);
-  if (kept) useEngineState.setState({ ready: true });
+  if (await isKept(CACHE, [wasmOf(chooseCore())])) useEngineState.setState({ ready: true });
 }
 
 let running: { ffmpeg: FFmpeg; core: Core } | null = null;
@@ -121,6 +99,8 @@ export interface Work {
   /** Paths under which the engine finds the files, in their order. */
   inputs: string[];
   output: (name: string) => string;
+  /** Names of the files that a command has written. */
+  list: () => Promise<string[]>;
   take: (path: string, type: string) => Promise<Blob>;
 }
 
@@ -175,6 +155,7 @@ export function withEngine<T>(files: readonly File[], signal: AbortSignal, job: 
       const work: Work = {
         inputs: named.map(({ name }) => `${folder}/${name}`),
         output: (name) => `${results}/${name}`,
+        list: async () => (await guard(ffmpeg.listDir(results))).filter((node) => !node.isDir).map((node) => node.name),
         async run(args, seconds, onProgress) {
           [report, length, heard, lines, busy] = [onProgress, seconds, Date.now(), [], true];
           const code = await guard(ffmpeg.exec(["-hide_banner", "-nostdin", ...args])).finally(() => {

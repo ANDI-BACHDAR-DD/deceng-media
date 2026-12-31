@@ -1,14 +1,17 @@
 // Runs after `next build`: lists everything the app needs without a connection and writes public/sw.js.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const root = new URL("..", import.meta.url);
 /** @param {string} folder @returns {string[]} */
 const walk = (folder) =>
   readdirSync(new URL(folder, root), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${folder}${entry.name}/`) : [`${folder}${entry.name}`]));
 
-/** The engine itself, over 30 MB each. The app keeps it when it is first needed, in a cache that outlives a release of the app. */
-const ON_DEMAND = /\.wasm$/;
+/** The engine and the speech models, up to 70 MB each. The app keeps them when they are first needed, in caches that outlive a release. */
+const ON_DEMAND = /\.wasm$|\/speech\/[^/]+\/[^/]+\//;
+
+// The bundler adds a copy of the speech runtime that nothing loads: the app takes its own from /speech.
+for (const file of walk(".next/static/media/")) if (file.endsWith(".wasm")) rmSync(new URL(file, root));
 
 const files = [
   ...walk(".next/static/").filter((file) => !file.endsWith(".map")).map((file) => `/_next/${file.slice(".next/".length)}`),

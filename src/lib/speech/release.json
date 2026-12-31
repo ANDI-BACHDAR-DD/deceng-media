@@ -1,0 +1,103 @@
+{
+  "version": "a3b31b5fd8",
+  "runtime": {
+    "cpu": {
+      "file": "ort-wasm-simd-threaded",
+      "bytes": 14848852
+    },
+    "gpu": {
+      "file": "ort-wasm-simd-threaded.asyncify",
+      "bytes": 28747738
+    }
+  },
+  "models": {
+    "tiny": {
+      "common": [
+        {
+          "path": "config.json",
+          "bytes": 2248
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3716
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282683
+        }
+      ],
+      "cpu": [
+        {
+          "path": "onnx/encoder_model_quantized.onnx",
+          "bytes": 10124910
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 30727765
+        }
+      ],
+      "gpu": [
+        {
+          "path": "onnx/encoder_model_fp16.onnx",
+          "bytes": 16519776
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4f16.onnx",
+          "bytes": 46041144
+        }
+      ]
+    },
+    "base": {
+      "common": [
+        {
+          "path": "config.json",
+          "bytes": 2248
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 3776
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 282683
+        }
+      ],
+      "cpu": [
+        {
+          "path": "onnx/encoder_model_quantized.onnx",
+          "bytes": 23200850
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "bytes": 53707539
+        }
+      ],
+      "gpu": [
+        {
+          "path": "onnx/encoder_model_fp16.onnx",
+          "bytes": 41333198
+        },
+        {
+          "path": "onnx/decoder_model_merged_q4f16.onnx",
+          "bytes": 68573265
+        }
+      ]
+    }
+  }
+}

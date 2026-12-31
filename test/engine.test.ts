@@ -2,7 +2,7 @@
 /** Runs the commands of the app in the very engine that the browser gets, and looks at what comes out. */
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { audioCommand, compressCommand, cutCommand, instantCutCommand, probeCommand, type Cut } from "@/lib/ffmpeg/commands";
+import { audioCommand, compressCommand, cutCommand, decodeCommand, finishCommand, instantCutCommand, probeCommand, type Cut } from "@/lib/ffmpeg/commands";
 import { parseInfo, type MediaInfo } from "@/lib/ffmpeg/info";
 import { planCompression } from "@/lib/ffmpeg/plan";
 
@@ -120,4 +120,26 @@ describe("clear voices", () => {
     expect(info).toMatchObject({ video: null, audio: { codec: "mp3" } });
     expect(((await weigh("sound.mp3")) * 8) / info.duration / 1000).toBeGreaterThan(180);
   });
+});
+
+describe("for the speech model and the recorder", () => {
+  it("writes the sound at 16 kHz on one channel, in files that add up to its length", async () => {
+    await run(["-f", "lavfi", "-i", "sine=f=300:d=125", "-ac", "2", "-c:a", "libmp3lame", "long.mp3"]);
+    await ffmpeg.createDir("/pieces");
+    await run(decodeCommand("long.mp3", "/pieces/%05d.pcm"));
+    const names = (await ffmpeg.listDir("/pieces")).filter((node) => !node.isDir).map((node) => node.name).sort();
+    expect(names).toEqual(["00000.pcm", "00001.pcm", "00002.pcm"]);
+    let bytes = 0;
+    for (const name of names) bytes += await weigh(`/pieces/${name}`);
+    expect(bytes / 32_000).toBeCloseTo(125, 0);
+  }, 60_000);
+  it("gives a browser recording its length, without a new encoding", async () => {
+    // As a browser writes it: a stream without a length and without an index.
+    await run(["-f", "lavfi", "-i", "testsrc2=s=320x240:r=15:d=4", "-f", "lavfi", "-i", "sine=d=4", "-c:v", "libvpx", "-b:v", "300k", "-c:a", "libopus", "-f", "webm", "-live", "1", "raw.webm"]);
+    expect((await look("raw.webm")).duration).toBeLessThan(1);
+    await run(finishCommand("raw.webm", "take.webm"));
+    const take = await look("take.webm");
+    expect(take.duration).toBeCloseTo(4, 0);
+    expect(take.video?.codec).toBe("vp8");
+  }, 60_000);
 });

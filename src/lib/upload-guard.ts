@@ -41,7 +41,7 @@ export function inspectBody(body: unknown): BodyVerdict {
 
 export class UploadBlockedError extends TypeError {
   constructor(reason: string) {
-    super(`Deceng PDF does not upload files. It stopped a request that carried ${reason}.`);
+    super(`Deceng Media does not upload files. It stopped a request that carried ${reason}.`);
     this.name = "UploadBlockedError";
   }
 }
